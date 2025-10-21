@@ -1,170 +1,195 @@
-# Menu-Ma-mie-yummies-
-Menu
-import React, { useState } from "react";
-
-// Single-file React component (Tailwind CSS required in the project) // Replace /logo.png by your real logo path or import it.
-
-export default function MenuApp() { const WA_NUMBER = "22372910000"; // format pour wa.me (code pays + numéro)
-
-const data = { "Plat du jour": { days: { Lundi: [ { name: "Yassa poulet", price: "3000f" }, { name: "Fakoye", price: "3000f" }, ], Mardi: [ { name: "Maffé", price: "3000f" }, { name: "Thiep poisson ou poulet", price: "3000f" }, ], Mercredi: [ { name: "Saga saga", price: "3000f" }, { name: "Sauce tomate", price: "3000f" }, ], Jeudi: [ { name: "Woudjila", price: "3000f" }, { name: "Atieké", price: "3000f" }, ], Vendredi: [ { name: "Tôt", price: "3000f" }, { name: "Tiep poisson ou poulet", price: "3000f" }, ], }, }, "Nos Sandwichs": [ { name: "Sandwich viande haché", price: "1000f" }, { name: "Sandwich poulet", price: "2000f" }, { name: "Sandwich Thon", price: "2000f" }, { name: "Sandwich foie", price: "2000f" }, { name: "Sandwich rognon", price: "2000f" }, { name: "Sandwich Steak", price: "1500f" }, ], "Nos Shawarmas": [ { name: "Shawarma poulet", price: "2500f" }, { name: "Shawarma BŒUF", price: "2000f" }, ], "Nos Tacos": [ { name: "Tacos viande", price: "2500f" }, { name: "Le régal", price: "3500f" }, { name: "Tacos yummies", price: "4500f" }, ], "Nos Burgers": [ { name: "Burger smile", price: "3000f" }, { name: "Burger chicken Masala", price: "3000f" }, { name: "Burger yummies", price: "4000f" }, ], };
-
-const families = Object.keys(data); const [activeFamily, setActiveFamily] = useState(families[0]); const [activeDay, setActiveDay] = useState(null); const [selectedDish, setSelectedDish] = useState(null); const [orderMode, setOrderMode] = useState(null); // 'livraison' | 'surplace'
-
-function openWhatsAppMessage(text) { const encoded = encodeURIComponent(text); const url = https://wa.me/${WA_NUMBER}?text=${encoded}; window.open(url, "_blank"); }
-
-function handleOrder(dishName, familyName) { setSelectedDish({ name: dishName, family: familyName }); setOrderMode(null); }
-
-function confirmOrder(mode) { // Construire message pré-rempli selon le mode const dish = selectedDish?.name ?? ""; const family = selectedDish?.family ?? ""; if (mode === "livraison") { const message = Bonjour 😊, je souhaite commander ${dish} (${family}). Je choisis la livraison. Je vais envoyer ma localisation via WhatsApp.; openWhatsAppMessage(message); } else { const message = Bonjour 😊, je souhaite commander ${dish} (${family}). Je vais manger sur place.; openWhatsAppMessage(message); } // reset setSelectedDish(null); setOrderMode(null); }
-
-return ( <div className="min-h-screen bg-white text-gray-800 p-4 sm:p-8"> <header className="max-w-4xl mx-auto flex items-center gap-4"> <img src="/logo.png" alt="Logo" className="w-24 h-24 object-contain" /> <div> <h1 className="text-2xl font-bold text-violet-600">Menu - CJDC</h1> <p className="text-sm text-gray-500">Commande directe par WhatsApp: +223 72 91 0000</p> </div> </header>
-
-<main className="max-w-4xl mx-auto mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-    {/* Left: Families list */}
-    <aside className="md:col-span-1">
-      <div className="bg-violet-50 border border-violet-100 rounded-xl p-4">
-        <h2 className="font-semibold mb-3 text-violet-700">Catégories</h2>
-        <ul className="space-y-2">
-          {families.map((f) => (
-            <li key={f}>
-              <button
-                className={`w-full text-left px-3 py-2 rounded-lg transition-shadow ${
-                  activeFamily === f ? "bg-violet-600 text-white" : "bg-white shadow-sm"
-                }`}
-                onClick={() => {
-                  setActiveFamily(f);
-                  setActiveDay(null);
-                }}
-              >
-                {f}
-              </button>
-            </li>
-          ))}
-        </ul>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yummies - Menu</title>
+  <style>
+    :root{--violet:#6b21a8;--light:#f7f4fb}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;background:var(--light);color:#111}
+    .container{max-width:980px;margin:24px auto;padding:16px}
+    header{display:flex;align-items:center;gap:12px;justify-content:center;flex-direction:column}
+    header img{width:84px;height:84px;border-radius:12px;object-fit:contain}
+    h1{color:var(--violet);margin:8px 0;text-align:center}
+    section{background:#fff;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    h2{color:var(--violet);margin:0 0 12px 0}
+    ul{padding-left:18px;margin:6px 0}
+    li{margin:6px 0;cursor:pointer}
+    li:hover{color:var(--violet)}
+    .day{margin-bottom:12px}
+    .modal-back{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center}
+    .modal{background:#fff;padding:18px;border-radius:12px;width:320px;max-width:90%}
+    .btn{border:none;padding:10px 14px;border-radius:10px;cursor:pointer}
+    .btn-v{background:var(--violet);color:#fff}
+    .btn-g{background:#eee;color:#111}
+    .small{font-size:13px;color:#666;margin-top:10px}
+    footer{text-align:center;color:#666;font-size:13px;margin-top:18px}
+    @media(min-width:700px){ header{flex-direction:row} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <!-- remplace /logo.png par ton image (ou un URL absolu) -->
+      <img id="logo" src="/logo.png" alt="Logo CJDC (remplace /logo.png si besoin)" />
+      <div>
+        <h1>🍽️ Yummies - Menu</h1>
+        <div style="text-align:center;color:#666">Commande WhatsApp : +223 72 91 0000</div>
       </div>
+    </header>
 
-      <div className="mt-4 text-sm text-gray-600">
-        <p>Cliquer sur un plat pour passer la commande via WhatsApp.</p>
-      </div>
-    </aside>
+    <main id="main"></main>
 
-    {/* Right: Content */}
-    <section className="md:col-span-2">
-      <div className="bg-white rounded-xl p-4 shadow-sm">
-        <h3 className="text-xl font-semibold mb-3 text-violet-700">{activeFamily}</h3>
+    <footer>© Yummies - Menu interactif</footer>
+  </div>
 
-        {/* If Plat du jour -> show days */}
-        {activeFamily === "Plat du jour" ? (
-          <div>
-            <div className="flex flex-wrap gap-2 mb-4">
-              {Object.keys(data[activeFamily].days).map((day) => (
-                <button
-                  key={day}
-                  onClick={() => setActiveDay(day)}
-                  className={`px-3 py-2 rounded-full border ${
-                    activeDay === day ? "bg-violet-600 text-white" : "bg-white"
-                  }`}
-                >
-                  {day}
-                </button>
-              ))}
-            </div>
+  <script>
+    // numéro WhatsApp (format international sans +)
+    const PHONE = "22372910000";
 
-            {activeDay ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {data[activeFamily].days[activeDay].map((dish) => (
-                  <div key={dish.name} className="border rounded-lg p-3 flex justify-between items-center">
-                    <div>
-                      <div className="font-medium">{dish.name}</div>
-                      <div className="text-sm text-gray-500">{dish.price}</div>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleOrder(dish.name, activeFamily)}
-                        className="px-3 py-1 rounded-lg bg-violet-600 text-white"
-                      >
-                        Passer la commande
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-gray-500">Sélectionnez un jour pour voir les plats.</p>
-            )}
-          </div>
-        ) : (
-          // Other families (array of dishes)
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {data[activeFamily].map((dish) => (
-              <div key={dish.name} className="border rounded-lg p-3 flex justify-between items-center">
-                <div>
-                  <div className="font-medium">{dish.name}</div>
-                  <div className="text-sm text-gray-500">{dish.price}</div>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleOrder(dish.name, activeFamily)}
-                    className="px-3 py-1 rounded-lg bg-violet-600 text-white"
-                  >
-                    Passer la commande
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+    const menu = {
+      "Plat du jour": {
+        Lundi: ["Yassa poulet : 3000f", "Fakoye : 3000f"],
+        Mardi: ["Maffé : 3000f", "Thiep poisson ou poulet : 3000f"],
+        Mercredi: ["Saga saga : 3000f", "Sauce tomate : 3000f"],
+        Jeudi: ["Woudjila : 3000f", "Atieké : 3000f"],
+        Vendredi: ["Tôt : 3000f", "Tiep poisson ou poulet : 3000f"]
+      },
+      "Sandwichs": [
+        "Sandwich viande haché : 1000f",
+        "Sandwich poulet : 2000f",
+        "Sandwich Thon : 2000f",
+        "Sandwich foie : 2000f",
+        "Sandwich rognon : 2000f",
+        "Sandwich Steak : 1500f"
+      ],
+      "Shawarmas": ["Shawarma poulet : 2500f", "Shawarma bœuf : 2000f"],
+      "Tacos": ["Tacos viande : 2500f", "Le régal : 3500f", "Tacos yummies : 4500f"],
+      "Burgers": ["Burger smile : 3000f", "Burger chicken Masala : 3000f", "Burger yummies : 4000f"]
+    };
 
-      {/* Illustrative images block (replace with your images) */}
-      <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <img src="https://source.unsplash.com/400x300/?sandwich" alt="sandwich" className="rounded-lg object-cover h-28 w-full" />
-        <img src="https://source.unsplash.com/400x300/?burger" alt="burger" className="rounded-lg object-cover h-28 w-full" />
-        <img src="https://source.unsplash.com/400x300?s=food" alt="food" className="rounded-lg object-cover h-28 w-full" />
-        <img src="https://source.unsplash.com/400x300/?shawarma" alt="shawarma" className="rounded-lg object-cover h-28 w-full" />
-      </div>
-    </section>
-  </main>
+    const main = document.getElementById("main");
 
-  {/* Modal: Order */}
-  {selectedDish && (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-4">
-        <h4 className="font-semibold text-lg">Commander: {selectedDish.name}</h4>
-        <p className="text-sm text-gray-600 mt-2">Choisissez si vous souhaitez être livré ou manger sur place.</p>
+    // Générer le HTML du menu (une seule page)
+    Object.entries(menu).forEach(([family, items]) => {
+      const sec = document.createElement("section");
+      const h2 = document.createElement("h2");
+      h2.textContent = family;
+      sec.appendChild(h2);
 
-        <div className="flex gap-2 mt-4">
-          <button
-            onClick={() => confirmOrder("livraison")}
-            className="flex-1 px-3 py-2 rounded-lg bg-violet-600 text-white"
-          >
-            Livraison
-          </button>
-          <button
-            onClick={() => confirmOrder("surplace")}
-            className="flex-1 px-3 py-2 rounded-lg border"
-          >
-            Sur place
-          </button>
-        </div>
+      if (family === "Plat du jour") {
+        Object.entries(items).forEach(([day, dishes]) => {
+          const dayDiv = document.createElement("div");
+          dayDiv.className = "day";
+          const dh = document.createElement("h3");
+          dh.textContent = day;
+          dh.style.margin = "6px 0";
+          dayDiv.appendChild(dh);
+          const ul = document.createElement("ul");
+          dishes.forEach(d => {
+            const li = document.createElement("li");
+            li.textContent = d;
+            li.onclick = () => openModal(d, family);
+            ul.appendChild(li);
+          });
+          dayDiv.appendChild(ul);
+          sec.appendChild(dayDiv);
+        });
+      } else {
+        const ul = document.createElement("ul");
+        items.forEach(d => {
+          const li = document.createElement("li");
+          li.textContent = d;
+          li.onclick = () => openModal(d, family);
+          ul.appendChild(li);
+        });
+        sec.appendChild(ul);
+      }
 
-        <div className="mt-3 text-xs text-gray-500">
-          Si vous choisissez livraison, après l'ouverture de WhatsApp envoyez votre position (bouton pièce jointe &gt; Localisation) au numéro +223 72 91 0000.
-        </div>
+      main.appendChild(sec);
+    });
 
-        <button
-          onClick={() => setSelectedDish(null)}
-          className="mt-4 text-sm text-gray-600 underline"
-        >
-          Annuler
-        </button>
-      </div>
-    </div>
-  )}
+    // Modal dynamique
+    function openModal(dish, family) {
+      // Créer overlay
+      const overlay = document.createElement("div");
+      overlay.className = "modal-back";
+      overlay.onclick = (e) => { if (e.target === overlay) closeModal(overlay); };
 
-  <footer className="max-w-4xl mx-auto mt-8 text-center text-gray-500 text-sm">
-    <p>© CJDC - Menu interactif. Remplacez /logo.png par votre logo réel dans le dossier public.</p>
-  </footer>
-</div>
+      const modal = document.createElement("div");
+      modal.className = "modal";
 
-); }
+      const title = document.createElement("div");
+      title.innerHTML = "<strong>Commander :</strong><div style='margin-top:8px'>" + dish + "</div>";
+      modal.appendChild(title);
 
+      const q = document.createElement("p");
+      q.textContent = "Souhaitez-vous être livré ou manger sur place ?";
+      q.style.marginTop = "12px";
+      modal.appendChild(q);
+
+      const btnWrap = document.createElement("div");
+      btnWrap.style.display = "flex";
+      btnWrap.style.gap = "10px";
+      btnWrap.style.justifyContent = "center";
+      btnWrap.style.marginTop = "12px";
+
+      const bLiv = document.createElement("button");
+      bLiv.className = "btn btn-v";
+      bLiv.textContent = "Livraison";
+      bLiv.onclick = () => {
+        sendWhatsApp(dish, family, "livraison");
+        closeModal(overlay);
+      };
+
+      const bPlace = document.createElement("button");
+      bPlace.className = "btn btn-g";
+      bPlace.textContent = "Sur place";
+      bPlace.onclick = () => {
+        sendWhatsApp(dish, family, "surplace");
+        closeModal(overlay);
+      };
+
+      btnWrap.appendChild(bLiv);
+      btnWrap.appendChild(bPlace);
+      modal.appendChild(btnWrap);
+
+      const note = document.createElement("div");
+      note.className = "small";
+      note.innerHTML = "Si vous choisissez livraison, après l'ouverture de WhatsApp, envoyez votre position via le bouton <strong>📎</strong> → <em>Localisation</em>.";
+      modal.appendChild(note);
+
+      const cancel = document.createElement("div");
+      cancel.style.textAlign = "center";
+      const aCancel = document.createElement("button");
+      aCancel.className = "small";
+      aCancel.style.background = "none";
+      aCancel.style.border = "none";
+      aCancel.style.color = "#d33";
+      aCancel.style.marginTop = "10px";
+      aCancel.textContent = "Annuler";
+      aCancel.onclick = () => closeModal(overlay);
+      cancel.appendChild(aCancel);
+      modal.appendChild(cancel);
+
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+    }
+
+    function closeModal(node) {
+      if (node && node.parentNode) node.parentNode.removeChild(node);
+    }
+
+    function sendWhatsApp(dish, family, mode) {
+      let msg = `Bonjour, je souhaite commander: ${dish} (${family}).`;
+      if (mode === "livraison") {
+        msg += " Je choisis la livraison. Merci de me répondre et je vais envoyer ma localisation.";
+      } else {
+        msg += " Je viendrai manger sur place.";
+      }
+      const url = "https://api.whatsapp.com/send?phone=" + PHONE + "&text=" + encodeURIComponent(msg);
+      window.open(url, "_blank");
+    }
+  </script>
+</body>
+</html>
